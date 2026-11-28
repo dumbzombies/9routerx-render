@@ -1,0 +1,26 @@
+name: keepalive
+
+# Free Render instances spin down after 15 min idle and need ~1 min to wake.
+# A 10-minute ping keeps the gateway hot. Best-effort (GitHub cron can drift),
+# so pair it with an UptimeRobot monitor if first-request latency matters.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /health
+        env:
+          WARM_URL: ${{ secrets.WARM_URL }}
+        run: |
+          if [ -z "$WARM_URL" ]; then echo "WARM_URL secret not set"; exit 0; fi
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -m 90 -w '%{http_code}' "$WARM_URL/health" || true)
+            echo "attempt $i: $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          exit 0

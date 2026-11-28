@@ -1,0 +1,35 @@
+# Render Blueprint — one free web service, Docker runtime, no disk, no database.
+# Deploy with the button in README.md, or `render.yaml` + "New > Blueprint".
+services:
+  - type: web
+    name: 9routerx
+    runtime: docker
+    plan: free
+    region: oregon
+    # Blueprint deploys should not auto-redeploy when this repo changes.
+    autoDeployTrigger: off
+    envVars:
+      # The API key your clients send: Authorization: Bearer <GATEWAY_KEY>
+      - key: GATEWAY_KEY
+        sync: false
+      # Dashboard password (only place to add more providers by hand).
+      - key: INITIAL_PASSWORD
+        sync: false
+      # Optional: one upstream seeded on every boot (OpenAI- or Anthropic-compatible).
+      - key: UPSTREAM_BASE_URL
+        sync: false
+      - key: UPSTREAM_KIND
+        sync: false
+      - key: UPSTREAM_API_KEY
+        sync: false
+      # Free plan: 512 MB total. 380 MiB heap cap keeps Go well clear of the OOM.
+      - key: GOMEMLIMIT
+        value: 380MiB
+      - key: GOGC
+        value: "40"
+      - key: AUTO_UPDATE
+        value: "false"
+      - key: LOG_LEVEL
+        value: warn
+      - key: NO_INSTALL_CA
+        value: "1"
