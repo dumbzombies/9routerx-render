@@ -22,6 +22,16 @@ services:
         sync: false
       - key: UPSTREAM_API_KEY
         sync: false
+      # ---- optional persistence (survives resets) -------------------------
+      # Private repo that stores data.tar.gz, e.g. "yourname/9routerx-state".
+      - key: GH_STATE_REPO
+        sync: false
+      # Fine-grained PAT for that repo with Contents: Read and write.
+      - key: GH_TOKEN
+        sync: false
+      # Seconds between snapshots (min 30, default 180).
+      - key: STATE_BACKUP_INTERVAL
+        sync: false
       # Free plan: 512 MB total. 380 MiB heap cap keeps Go well clear of the OOM.
       - key: GOMEMLIMIT
         value: 380MiB

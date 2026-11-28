@@ -11,7 +11,7 @@ ARG SHA256=0396682a6deb4132e84e3544b30a9184bb2277531d2415198d68acd2b2575cb0
 
 RUN set -eux; \
     apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates curl sqlite3; \
+    apt-get install -y --no-install-recommends ca-certificates curl sqlite3 gzip tar; \
     rm -rf /var/lib/apt/lists/*; \
     curl -fsSL --retry 3 -o /usr/local/bin/9routerx \
       "https://github.com/yanstd888/9routerx/releases/download/v${VERSION}/9routerx-linux-amd64"; \
