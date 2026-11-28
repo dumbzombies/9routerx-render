@@ -29,7 +29,7 @@ services:
       # Fine-grained PAT for that repo with Contents: Read and write.
       - key: GH_TOKEN
         sync: false
-      # Seconds between snapshots (min 30, default 180).
+      # Seconds between snapshots (min 60, default 600).
       - key: STATE_BACKUP_INTERVAL
         sync: false
       # Free plan: 512 MB total. 380 MiB heap cap keeps Go well clear of the OOM.

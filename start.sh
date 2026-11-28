@@ -31,7 +31,7 @@ HASH_FILE=/tmp/.9rx-state-hash
 STATE_REPO="${GH_STATE_REPO:-}"
 STATE_TOKEN="${GH_TOKEN:-}"
 STATE_PATH="${STATE_PATH:-data.tar.gz}"
-INTERVAL="${STATE_BACKUP_INTERVAL:-180}"
+INTERVAL="${STATE_BACKUP_INTERVAL:-600}"
 ALLOW_PUBLIC="${ALLOW_PUBLIC_STATE:-false}"
 STATE_SHA=""
 STATE_URL=""
@@ -44,8 +44,8 @@ case "$GATEWAY_KEY" in
   *[!A-Za-z0-9._-]*) echo "[bootstrap] GATEWAY_KEY may only contain A-Z a-z 0-9 . _ -" >&2; exit 1 ;;
 esac
 [ "${#GATEWAY_KEY}" -ge 16 ] || { echo "[bootstrap] GATEWAY_KEY must be >= 16 chars" >&2; exit 1; }
-case "$INTERVAL" in *[!0-9]*) INTERVAL=180 ;; esac
-[ "$INTERVAL" -ge 30 ] || INTERVAL=30
+case "$INTERVAL" in *[!0-9]*) INTERVAL=600 ;; esac
+[ "$INTERVAL" -ge 60 ] || INTERVAL=60
 
 JWT_SECRET="${JWT_SECRET:-$(head -c 48 /dev/urandom | base64 | tr -d '\n')}"
 INITIAL_PASSWORD="${INITIAL_PASSWORD:-$(head -c 24 /dev/urandom | base64 | tr -d '\n')}"

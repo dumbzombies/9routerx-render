@@ -38,7 +38,7 @@ By default everything is re-seeded from env on every boot. Turn on persistence t
 3. On the Render service set:
    * `GH_STATE_REPO` = `yourname/9routerx-state`
    * `GH_TOKEN` = the PAT
-   * `STATE_BACKUP_INTERVAL` = seconds between snapshots (default `180`, min `30`)
+   * `STATE_BACKUP_INTERVAL` = seconds between snapshots (default `600`, min `60`)
 4. Redeploy. Boot logs show `restoring state …` / `state restored: N key row(s), M connection(s)`.
 
 How it behaves:
@@ -63,7 +63,7 @@ Verify it end-to-end: create a second key in the dashboard, wait for `state push
 | `UPSTREAM_NAME` | – | label for the seeded connection (default `seed`) |
 | `GH_STATE_REPO` | – | `owner/repo` for persistence |
 | `GH_TOKEN` | – | fine-grained PAT, Contents: read and write |
-| `STATE_BACKUP_INTERVAL` | – | seconds between snapshots (default 180) |
+| `STATE_BACKUP_INTERVAL` | – | seconds between snapshots (default 600, min 60) |
 | `INITIAL_PASSWORD` | – | dashboard password; random per boot if unset |
 | `GOMEMLIMIT` / `GOGC` | – | `380MiB` / `40` by default |
 
@@ -83,7 +83,7 @@ Free instances spin down after 15 minutes idle and take ~1 minute to wake.
 * **0.1 CPU / 512 MB**, single instance, no persistent disk, no shell/SSH, no health-check rollouts.
 * Render may restart the service at any time → a few seconds of 5xx during boot (config is restored from the repo).
 * Long streaming responses are fine; heavy concurrency is not. This is a *one-user* deployment.
-* Every snapshot is a commit in the state repo; with only-changed pushes the archive stays tiny (~100 KB) and commits are rare.
+- Every snapshot is a commit in the state repo (only when the archive changed). An archive is ~100 KB, so a constantly-used instance on a short interval can grow the repo over months — keep the default 600 s, or squash the history occasionally with `git clone`, `git checkout --orphan clean`, commit, `git push -f`.
 * If Render suspends the service for "service-initiated traffic" abuse, only a paid plan restores it.
 
 ## Updating
