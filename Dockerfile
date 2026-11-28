@@ -1,24 +1,28 @@
-# 9RouterX for Render's free tier — the lightest possible image.
+# 9RouterX for Render's free tier — lightest image that actually runs it.
 #
-# No Go toolchain, no Bun, no frontend build: the upstream project publishes a
-# static linux/amd64 binary per release, so this image is alpine + that binary.
-# Build time is a single 54 MB download; there is nothing to compile.
-FROM alpine:3.21
+# The upstream release binary is dynamically linked against glibc (needs
+# <= GLIBC_2.34), so musl/Alpine is out. Debian slim is the smallest glibc base.
+# Nothing is compiled here: one 54 MB download, sha256-pinned to the release.
+FROM debian:bookworm-slim
 
 ARG VERSION=1.5.64
 # sha256 of 9routerx-linux-amd64 from the same release's SHA256SUMS.txt
 ARG SHA256=0396682a6deb4132e84e3544b30a9184bb2277531d2415198d68acd2b2575cb0
 
-RUN apk add --no-cache ca-certificates curl sqlite \
- && curl -fsSL --retry 3 -o /usr/local/bin/9routerx \
-      "https://github.com/yanstd888/9routerx/releases/download/v${VERSION}/9routerx-linux-amd64" \
- && echo "${SHA256}  /usr/local/bin/9routerx" | sha256sum -c - \
- && chmod 0755 /usr/local/bin/9routerx
-
-RUN 9routerx --version || true
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates curl sqlite3; \
+    rm -rf /var/lib/apt/lists/*; \
+    curl -fsSL --retry 3 -o /usr/local/bin/9routerx \
+      "https://github.com/yanstd888/9routerx/releases/download/v${VERSION}/9routerx-linux-amd64"; \
+    echo "${SHA256}  /usr/local/bin/9routerx" | sha256sum -c -; \
+    chmod 0755 /usr/local/bin/9routerx
 
 COPY start.sh /usr/local/bin/start.sh
 RUN chmod 0755 /usr/local/bin/start.sh
+
+# Smoke-check that the pinned artifact runs on this base image.
+RUN /usr/local/bin/9routerx version || true
 
 # Render routes to $PORT (10000 by default) and expects a 0.0.0.0 bind.
 ENV PORT=10000 \

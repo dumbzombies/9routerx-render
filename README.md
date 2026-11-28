@@ -8,7 +8,7 @@ A one-click, 512 MB‑class deployment of [9routerx](https://github.com/yanstd88
 
 ## Why this is the lightest way to run it
 
-* **No build toolchain.** The image is `alpine` + the project's own static `linux/amd64` release binary (sha256‑pinned). No Go, no Bun, no Svelte build → deploys in well under a minute.
+* **No build toolchain.** The image is `debian:bookworm-slim` + the project's own static release binary (sha256‑pinned). No Go, no Bun, no Svelte build → deploys in well under a minute. Alpine would be smaller, but the published binary is glibc‑linked (≤ GLIBC_2.34), so musl can't run it.
 * **No database install, no disk.** 9routerx uses embedded SQLite. The free plan has a throwaway filesystem, so `start.sh` recreates and re‑seeds the DB on every boot from env vars. Nothing to back up, nothing to drift.
 * **Fits in 512 MB.** `GOMEMLIMIT=380MiB` + `GOGC=40` keeps the Go heap far from Render's OOM line (measured peak ≈ 434 MB with the cap vs ≈ 690 MB uncapped).
 * **Usable on 0.1 CPU.** The gateway's default API‑key verifier is argon2id at m=64 MiB / t=3 ≈ 0.8 s of a full core *per request* — about 8 s of latency on a free instance. `start.sh` flips the seeded key to the project's plaintext row format (its own legacy/import path), which takes authenticated requests from ~800 ms to ~10 ms here. Your key is a 32‑char random string, so the trade is a non‑issue in practice.
@@ -31,7 +31,7 @@ curl https://<your-service>.onrender.com/v1/chat/completions \
   -d '{"model":"openai-compatible/gpt-4o-mini","messages":[{"role":"user","content":"ping"}]}'
 ```
 
-Custom providers are addressed as `openai-compatible/<model>` (or `anthropic-compatible/<model>`) unless you add combos in the dashboard.
+Custom providers are addressed as `openai-compatible/<model>` (or `anthropic-compatible/<model>`) unless you add combos in the dashboard. `GET /v1/models` can come back empty on a freshly seeded instance — address the model explicitly rather than relying on discovery.
 
 ## Env vars
 
